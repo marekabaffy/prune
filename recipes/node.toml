@@ -1,0 +1,54 @@
+# Node: npm, pnpm, bun and project folders. Change ~/code to where your projects live.
+#
+# npm, pnpm and bun read their caches without writing, so a single entry's date says nothing.
+# These rules judge a whole cache ("npm hasn't been used for 30 days") or use the tool's command.
+
+# npm appends to its index whenever it re-checks a package, so the cache stays fresh while you
+# use npm. npm never prunes it itself.
+[npm-cache]
+path = "~/.npm/_cacache"
+trim = "30d"
+
+# One folder per tool you've run with npx; every run writes a lock file in it.
+[npx]
+path = "~/.npm/_npx/*"
+trim = "30d"
+cost = "re-downloading that tool on its next run"
+
+# pnpm counts a store file as unused when it has a single hard link. On APFS pnpm copies files
+# into node_modules as clones instead of linking them, so every file has one link and prune
+# empties the whole store. Projects keep working (clones are separate copies); the next
+# install downloads everything again.
+[pnpm-store]
+run  = ["pnpm", "store", "prune"]
+ask  = true
+cost = "on APFS, the whole store: every package downloads again"
+
+[pnpm-metadata]
+path = "~/Library/Caches/pnpm/metadata*"
+trim = "14d"
+
+# bun refuses `bun pm cache rm` outside a project, so this judges the whole cache instead.
+[bun-cache]
+path = "~/.bun/install/cache"
+ask  = "30d"
+cost = "re-downloading packages"
+
+# `npm install` rewrites node_modules/.package-lock.json and pnpm rewrites .modules.yaml, so an
+# untouched node_modules is a project you haven't installed into. bun writes nothing on a no-op
+# install, so bun projects look older than they are.
+[node-modules]
+path     = "~/code/**/node_modules"
+ask      = "14d"
+min_size = "500MB"
+cost     = "an install"
+
+[next-build]
+path = "~/code/**/.next"
+skip = ["~/code/**/node_modules/**"]   # not the ones inside installed packages
+trim = "7d"
+
+[turbo-cache]
+path = "~/code/**/.turbo"
+skip = ["~/code/**/node_modules/**"]   # not the ones inside installed packages
+trim = "7d"

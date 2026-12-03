@@ -1,0 +1,15 @@
+# Playwright.
+#
+# Playwright removes browser builds no project references whenever you run `playwright install`.
+# Launching a browser rewrites a marker in its folder only once it's 30 days old, so the age
+# here must be longer than that.
+[playwright-browsers]
+path = "~/Library/Caches/ms-playwright/*-[0-9]*"
+ask  = "45d"
+cost = "npx playwright install"
+
+# Browser profiles of the Playwright MCP server. They hold whatever you signed into.
+[playwright-mcp-profiles]
+path = "~/Library/Caches/ms-playwright-mcp/mcp-*"
+ask  = "30d"
+cost = "signing in again in that browser"

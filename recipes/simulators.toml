@@ -1,0 +1,23 @@
+# iOS simulators. Only command rules: a folder rule can't judge simulator devices, because
+# CoreSimulatorService re-creates data/tmp inside every device each time it starts, so every
+# device looks freshly used.
+#
+# The runtime rule comes first: deleting a runtime makes its devices unavailable, and the next
+# rule then removes them. Rules run in file order.
+
+# simctl records when each runtime last booted a simulator and deletes the ones idle this long.
+# A runtime that has never booted has no such date, and this leaves it alone: to clear those,
+# delete them by name with xcrun simctl runtime delete <id>. See what this would do first:
+# xcrun simctl runtime delete --notUsedSinceDays 30 --dry-run
+# It exits with status 2 when nothing is old enough, and with other statuses for real errors, so
+# the shell turns 2 into success.
+[simulator-runtimes]
+run  = ["sh", "-c", "xcrun simctl runtime delete --notUsedSinceDays 30 || test $? -eq 2"]
+ask  = true
+cost = "re-downloading the runtime, about 8 GB each"
+
+# Devices the installed Xcode can't run any more. They may still hold app data.
+[unavailable-simulators]
+run  = ["xcrun", "simctl", "delete", "unavailable"]
+ask  = true
+cost = "apps and data on simulators this Xcode can't boot"

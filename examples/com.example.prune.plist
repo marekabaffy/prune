@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs `prune trim` every day at 04:30. Copy to ~/Library/LaunchAgents/, change the label and
+  paths (prune is in ~/go/bin after go install, ~/.local/bin after make install), then: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.prune.plist
+
+  launchd gives jobs a minimal PATH; set one that finds the tools your command rules run
+  (docker, xcrun, uv, ...). If the Mac is asleep at 04:30, launchd runs the job when it wakes.
+
+  What the job prints, errors included, goes to a file beside prune's own log. launchd expands
+  no ~, so write your home folder out in full; it creates the folder if it's missing.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.prune</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/YOU/go/bin/prune</string>
+    <string>trim</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>4</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/prune/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/prune/launchd.log</string>
+</dict>
+</plist>

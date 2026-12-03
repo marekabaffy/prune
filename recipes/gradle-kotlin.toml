@@ -1,0 +1,46 @@
+# Gradle, Kotlin/Native and Maven. Change ~/code to where your projects live.
+#
+# Leave ~/.gradle/caches to Gradle. It records which entries builds read (timestamps don't),
+# and every 24 hours, when a daemon stops, it removes what no build used: version caches after
+# 30 days, downloads after 30, built files and the build cache after 7. To clean sooner, set it
+# in ~/.gradle/init.d/cache-settings.gradle.kts:
+#
+#   beforeSettings {
+#       caches {
+#           createdResources.setRemoveUnusedEntriesAfterDays(2)
+#           buildCache.setRemoveUnusedEntriesAfterDays(2)
+#           downloadedResources.setRemoveUnusedEntriesAfterDays(7)
+#       }
+#   }
+#
+# https://docs.gradle.org/current/userguide/directory_layout.html
+
+# A project's own .gradle folder. Builds write it.
+[gradle-project-state]
+path           = "~/code/**/.gradle"
+skip = ["~/code/**/node_modules/**"]   # not the ones inside installed packages
+trim           = "14d"
+unless_running = ["GradleDaemon"]
+
+# Kotlin/Native downloads a compiler per Kotlin version and never removes one. Builds only read
+# it, so the date is when it was downloaded: an old one may still be the version you build
+# with. Keep the newest.
+[konan-compilers]
+path           = "~/.konan/kotlin-native-prebuilt-*"
+ask            = "60d"
+keep           = 1
+unless_running = ["GradleDaemon", "KotlinCompileDaemon"]
+cost           = "about 1 GB download for projects on that Kotlin version"
+
+# LLVM and sysroots the compilers use; downloaded again when missing.
+[konan-dependencies]
+path           = "~/.konan/dependencies/*"
+ask            = "90d"
+unless_running = ["GradleDaemon"]
+cost           = "re-downloading the toolchain"
+
+# Only mavenLocal() writes here. Artifacts you published locally aren't anywhere else.
+[maven-local]
+path = "~/.m2/repository/*"
+ask  = "90d"
+cost = "re-downloads, and anything you published locally is gone"

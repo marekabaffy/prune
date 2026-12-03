@@ -1,0 +1,22 @@
+# Python: uv, pip and virtual environments. Change ~/code to where your projects live.
+#
+# pipx removes its `pipx run` environments after 14 days by itself.
+
+# uv's own prune removes entries nothing references. Don't delete uv's cache by hand: uv
+# documents that it isn't safe while uv runs. Prune waits for the cache lock that every running
+# uv holds, so a long-lived `uvx` server would keep it waiting until prune stops it; the rule
+# waits for a day with no uv running instead. `uvx` runs as `uv tool uvx`, so "uv" covers it.
+[uv]
+run            = ["uv", "cache", "prune"]
+trim           = true
+unless_running = ["uv"]
+
+[pip-cache]
+path = "~/Library/Caches/pip"
+trim = "30d"
+
+[venvs]
+path = "~/code/**/.venv"
+skip = ["~/code/**/node_modules/**"]   # not the ones inside installed packages
+ask  = "30d"
+cost = "re-creating it (uv sync, pip install)"

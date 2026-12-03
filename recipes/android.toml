@@ -1,0 +1,36 @@
+# Android emulators and SDK.
+
+# Booting an emulator writes its disk image and config, and quitting writes its snapshot, so an
+# untouched .avd is an emulator you haven't run. Removing the folder leaves its sibling
+# ~/.android/avd/<name>.ini behind; Android Studio then lists a broken emulator until you
+# delete that file too.
+[emulators]
+path           = "~/.android/avd/*.avd"
+ask            = "30d"
+unless_running = ["qemu-system"]
+cost           = "apps and data on the emulator"
+
+# Quick-boot snapshots, often 4 GB each. Without one the next boot is a cold boot.
+[emulator-snapshots]
+path           = "~/.android/avd/*.avd/snapshots/*"
+trim           = "14d"
+unless_running = ["qemu-system"]
+cost           = "a cold boot next time"
+
+# Emulators only read their system image, so its date is when you downloaded it, not when you
+# last used it. Each emulator's config.ini names its image (image.sysdir.1): an emulator whose
+# image is gone won't boot.
+[android-system-images]
+path = "~/Library/Android/sdk/system-images/*/*/*"
+ask  = "180d"
+cost = "emulators on this image stop booting until you download it again"
+
+[android-build-tools]
+path = "~/Library/Android/sdk/build-tools/*"
+ask  = "180d"
+keep = 1
+cost = "re-downloading it if a project pins that version"
+
+[android-cache]
+path = "~/.android/cache"
+trim = "30d"

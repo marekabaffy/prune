@@ -1,0 +1,24 @@
+# Rust. Change ~/code to where your projects live.
+#
+# Cargo 1.88+ removes registry downloads unused for 3 months on its own, but only while cargo
+# runs. It tracks use in a database, not in file dates, so the registry is judged as a whole.
+
+[cargo-registry]
+path           = "~/.cargo/registry"
+ask            = "90d"
+unless_running = ["cargo"]
+cost           = "re-downloading crates"
+
+# Every build, even a no-op one, writes into target/.
+[rust-target]
+path           = "~/code/**/target"
+skip = ["~/code/**/node_modules/**"]   # not the ones inside installed packages
+trim           = "7d"
+unless_running = ["cargo", "rustc"]
+
+# Running a toolchain writes nothing, so the date is when it was installed. Keep the newest.
+[rustup-toolchains]
+path = "~/.rustup/toolchains/*"
+ask  = "180d"
+keep = 1
+cost = "rustup toolchain install"

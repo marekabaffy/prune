@@ -1,0 +1,7 @@
+# mise. Running a tool writes nothing into its install, so dates don't show use. mise's own
+# prune removes versions no config it tracks selects, and keeps versions a running process
+# uses. See what it would do: mise prune --tools --dry-run
+[mise]
+run  = ["mise", "prune", "--tools", "--yes"]
+ask  = true
+cost = "reinstalling versions no tracked config selects"

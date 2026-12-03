@@ -1,0 +1,14 @@
+# Go.
+#
+# Go trims its build cache itself, removing entries unused for 5 days, but only while you run
+# go. This rule catches a cache left behind when you stopped using Go.
+[go-build-cache]
+path = "~/Library/Caches/go-build"
+trim = "14d"
+
+# The module cache's folders are read-only, so prune can't delete them (it keeps them and says
+# so); Go's own command makes them writable first.
+[go-module-cache]
+run  = ["go", "clean", "-modcache"]
+ask  = true
+cost = "re-downloading every module"

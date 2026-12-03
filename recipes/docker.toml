@@ -1,0 +1,28 @@
+# Docker. `--context` pins which engine a rule reaches, so it never cleans a remote one by
+# accident: `docker context ls` lists yours.
+#
+# Volumes are not here: they hold data and Docker can't tell their age.
+#
+# OrbStack and Docker Desktop keep everything inside a VM disk. OrbStack's shrinks on its own;
+# Docker Desktop's can take minutes to give space back, so free space may lag a prune.
+
+# Build cache no build used for 72 hours, keeping at least 10 GB for the next build. BuildKit
+# compares `until` with when each entry was last used.
+[docker-build-cache]
+run  = ["docker", "--context", "orbstack", "builder", "prune", "-f",
+        "--filter", "until=72h", "--reserved-space", "10GB"]
+trim = true
+
+# For images and containers `until` means created before, not last used: an image you pulled
+# 31 days ago and run daily still goes if no container uses it right now.
+[docker-images]
+run  = ["docker", "--context", "orbstack", "image", "prune", "-a", "-f",
+        "--filter", "until=720h"]
+ask  = true
+cost = "re-pulling images no container uses"
+
+[docker-stopped-containers]
+run  = ["docker", "--context", "orbstack", "container", "prune", "-f",
+        "--filter", "until=168h"]
+ask  = true
+cost = "files inside stopped containers"

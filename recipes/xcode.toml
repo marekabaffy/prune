@@ -1,0 +1,50 @@
+# Xcode. Copy the rules you want into ~/.config/prune/prune.toml.
+#
+# Not here, on purpose:
+# - ~/Library/org.swift.swiftpm holds SwiftPM's configuration and package fingerprints, not a
+#   cache. Add it to `protect` if any rule of yours could reach it.
+# - ~/Library/Caches/com.apple.dt.Xcode is a few MB of databases Xcode keeps open.
+
+# One folder per project. A build writes Build/ and Logs/, and opening the project in Xcode
+# rewrites info.plist, so an untouched folder is a project you haven't opened or built.
+# Removing it costs one cold build of that project.
+[derived-data]
+path           = "~/Library/Developer/Xcode/DerivedData/*"
+skip           = ["*.noindex"]
+trim           = "7d"
+unless_running = ["xcodebuild"]
+
+# Module, symbol and SDK caches every project shares. They regenerate, but a build running
+# while they go fails with "module file not found", so wait for Xcode to quit.
+[xcode-shared-caches]
+path           = "~/Library/Developer/Xcode/DerivedData/*.noindex"
+trim           = "14d"
+unless_running = ["Xcode.app", "xcodebuild"]
+
+# Symbols copied from each device and OS version you've connected. Xcode copies them again the
+# next time that device connects. Keep the newest so your current device never waits.
+# Copy this rule for watchOS, tvOS and visionOS DeviceSupport if you use them.
+[ios-device-support]
+path = "~/Library/Developer/Xcode/iOS DeviceSupport/*"
+trim = "90d"
+keep = 1
+cost = "re-copying symbols when that device connects"
+
+# An archive holds the dSYMs you need to read that build's crash reports.
+[archives]
+path = "~/Library/Developer/Xcode/Archives/*/*.xcarchive"
+ask  = "180d"
+cost = "symbolicating crash reports from that build"
+
+# Simulators SwiftUI previews create for themselves; Xcode makes them again on demand.
+[previews-simulators]
+run            = ["xcrun", "simctl", "--set", "previews", "delete", "all"]
+trim           = true
+unless_running = ["Xcode.app"]
+
+# One clone per package. Resolving writes here, so an untouched clone is a package no project
+# has resolved lately. The next resolve clones it again.
+[swiftpm-repositories]
+path           = "~/Library/Caches/org.swift.swiftpm/repositories/*"
+trim           = "30d"
+unless_running = ["xcodebuild", "swift-build", "swift-package"]

@@ -1,0 +1,7 @@
+# Homebrew already cleans after every install and upgrade, and fully every 30 days. This rule
+# is for a Mac where brew rarely runs. Besides old downloads, `brew cleanup` removes old
+# versions of installed formulae, so it asks. See what it would do: brew cleanup --prune=30 -n
+[homebrew]
+run  = ["brew", "cleanup", "--prune=30"]
+ask  = true
+cost = "old versions of installed formulae, and downloads older than 30 days"
